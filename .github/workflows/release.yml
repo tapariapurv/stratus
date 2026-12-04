@@ -1,0 +1,30 @@
+# Push a tag like v1.1 to build Stratus.dmg and publish it as a GitHub release.
+# Or run it by hand (Actions tab) with an existing tag to rebuild that release's DMG.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Tag to build, e.g. v1.0', required: true }
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.tag || github.ref }}' }
+      - run: VERSION="${TAG#v}" ./build.sh
+      - run: |
+          mkdir dmg && cp -R Stratus.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname Stratus -srcfolder dmg -format UDZO Stratus.dmg
+      - run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Stratus.dmg --clobber
+          else
+            gh release create "$TAG" Stratus.dmg --title "Stratus ${TAG#v}" --generate-notes
+          fi

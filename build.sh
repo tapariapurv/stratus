@@ -13,7 +13,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <key>CFBundleIdentifier</key><string>local.stratus</string>
 <key>CFBundleName</key><string>Stratus</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleShortVersionString</key><string>${VERSION:-1.0}</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHumanReadableCopyright</key><string>Original work. Not affiliated with Cloudy, Apple, Google, Dropbox, Microsoft or Box.</string>
